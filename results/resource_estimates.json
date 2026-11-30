@@ -1,0 +1,65 @@
+{
+  "ecc_256": [
+    {
+      "year": 2017,
+      "work": "Roetteler, Naehrig, Svore, Lauter (ASIACRYPT 2017)",
+      "logical_qubits": 2330,
+      "toffoli": 128748355584.0,
+      "physical": null,
+      "note": "upper bound 9n+2ceil(log2 n)+10 qubits, 448n^3 log2 n + 4090n^3 Toffoli"
+    },
+    {
+      "year": 2023,
+      "work": "Litinski, arXiv:2306.08585",
+      "logical_qubits": null,
+      "toffoli": 50000000.0,
+      "physical": null,
+      "note": "50M Toffoli; trades extra qubits for fewer gates"
+    },
+    {
+      "year": 2026,
+      "work": "Luo, Yang, Wang, Su, Li, arXiv:2604.02311",
+      "logical_qubits": 1333,
+      "toffoli": null,
+      "physical": null,
+      "note": "space-efficient, 5n + 4 floor(log2 n) + O(1) qubits"
+    },
+    {
+      "year": 2026,
+      "work": "arXiv:2603.28846 (crypto-currency mitigations paper)",
+      "logical_qubits": 1200,
+      "toffoli": 90000000.0,
+      "physical": null,
+      "note": "alt. point: 1450 logical / 70M Toffoli; cites Chevignard et al. ~1100 logical"
+    },
+    {
+      "year": 2026,
+      "work": "Haener et al., IACR ePrint 2026/1916",
+      "logical_qubits": null,
+      "toffoli": 40000000.0,
+      "physical": 20000,
+      "note": "secp256k1 specifically; ~26 days on a fault-tolerant trapped-ion machine"
+    }
+  ],
+  "rsa_2048": [
+    {
+      "year": 2012,
+      "physical": 1000000000.0,
+      "work": "historical estimate cited by Google (2025)"
+    },
+    {
+      "year": 2019,
+      "physical": 20000000.0,
+      "work": "Gidney & Ekeraa 2019 (8 hours)"
+    },
+    {
+      "year": 2025,
+      "physical": 1000000.0,
+      "work": "Gidney, arXiv:2505.15917 (< 1 week, < 1M noisy qubits)"
+    }
+  ],
+  "today_hw_qubits_range": [
+    100,
+    1000
+  ]
+}

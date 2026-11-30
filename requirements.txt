@@ -1,0 +1,6 @@
+qiskit>=2.0
+qiskit-aer>=0.17
+liboqs-python>=0.14
+coincurve>=20
+matplotlib>=3.8
+numpy>=1.26
