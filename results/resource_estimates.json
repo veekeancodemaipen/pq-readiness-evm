@@ -26,19 +26,19 @@
     },
     {
       "year": 2026,
-      "work": "arXiv:2603.28846 (crypto-currency mitigations paper)",
+      "work": "Babbush, Zalcman, Gidney, ..., Drake, Boneh, arXiv:2603.28846",
       "logical_qubits": 1200,
       "toffoli": 90000000.0,
-      "physical": null,
-      "note": "alt. point: 1450 logical / 70M Toffoli; cites Chevignard et al. ~1100 logical"
+      "physical": 500000,
+      "note": "secp256k1; alt. point 1450 logical / 70M Toffoli; < 0.5M superconducting physical qubits (1e-3 error rate), ~18-23 minutes per key"
     },
     {
       "year": 2026,
-      "work": "Haener et al., IACR ePrint 2026/1916",
-      "logical_qubits": null,
+      "work": "Haener et al. (IonQ), IACR ePrint 2026/1916",
+      "logical_qubits": 1450,
       "toffoli": 40000000.0,
-      "physical": 20000,
-      "note": "secp256k1 specifically; ~26 days on a fault-tolerant trapped-ion machine"
+      "physical": 19397,
+      "note": "secp256k1; ~25.7 days on a fault-tolerant trapped-ion machine, 63% success"
     }
   ],
   "rsa_2048": [

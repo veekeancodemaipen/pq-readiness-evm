@@ -33,12 +33,13 @@ ECC_256 = [
     {"year": 2026, "work": "Luo, Yang, Wang, Su, Li, arXiv:2604.02311",
      "logical_qubits": 1333, "toffoli": None,
      "physical": None, "note": "space-efficient, 5n + 4 floor(log2 n) + O(1) qubits"},
-    {"year": 2026, "work": "arXiv:2603.28846 (crypto-currency mitigations paper)",
+    {"year": 2026, "work": "Babbush, Zalcman, Gidney, ..., Drake, Boneh, arXiv:2603.28846",
      "logical_qubits": 1200, "toffoli": 90e6,
-     "physical": None, "note": "alt. point: 1450 logical / 70M Toffoli; cites Chevignard et al. ~1100 logical"},
-    {"year": 2026, "work": "Haener et al., IACR ePrint 2026/1916",
-     "logical_qubits": None, "toffoli": 40e6,
-     "physical": 20_000, "note": "secp256k1 specifically; ~26 days on a fault-tolerant trapped-ion machine"},
+     "physical": 500_000, "note": "secp256k1; alt. point 1450 logical / 70M Toffoli; < 0.5M superconducting "
+                                  "physical qubits (1e-3 error rate), ~18-23 minutes per key"},
+    {"year": 2026, "work": "Haener et al. (IonQ), IACR ePrint 2026/1916",
+     "logical_qubits": 1450, "toffoli": 40e6,
+     "physical": 19_397, "note": "secp256k1; ~25.7 days on a fault-tolerant trapped-ion machine, 63% success"},
 ]
 
 RSA_2048 = [
@@ -57,13 +58,14 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 3.6))
     ax.plot([r["year"] for r in RSA_2048], [r["physical"] for r in RSA_2048], "o-",
             color="#d08c2c", label="RSA-2048 (physical qubits)")
-    ax.plot([2026], [20_000], "s", color="#3b6ea5", ms=8, label="secp256k1, Haener et al. 2026 (trapped-ion)")
+    ax.plot([2026], [500_000], "^", color="#3b6ea5", ms=8, label="secp256k1, Babbush et al. 2026 (superconducting, ~20 min)")
+    ax.plot([2026], [19_397], "s", color="#2a8f6a", ms=8, label="secp256k1, Haener et al. 2026 (trapped-ion, ~26 days)")
     ax.axhspan(*TODAY_HW_QUBITS, color="#999", alpha=0.25, label="today's devices (~100-1000 qubits)")
     ax.set_yscale("log")
     ax.set_xlabel("year of estimate")
     ax.set_ylabel("physical qubits needed (log)")
     ax.set_title("How many qubits does it take to break today's public-key crypto?")
-    ax.legend(fontsize=7, loc="upper right")
+    ax.legend(fontsize=7, loc="lower left", bbox_to_anchor=(0.01, 0.27))
     fig.tight_layout()
     fig.savefig(RESULTS / "qubit_estimates.png", dpi=150)
     plt.close(fig)

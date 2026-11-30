@@ -30,20 +30,20 @@ All numbers in this README are produced by the scripts in `src/` or quoted from 
 1. **Bytes are the bottleneck, not CPU.** ML-DSA-44 verifies as fast as ECDSA (34 µs vs 49 µs), but its authorization data is about 57x larger. On a chain where bytes cost gas, a plain transfer would cost roughly 2–4x more under ML-DSA.
 2. **Falcon-512 is the cheapest drop-in by size** (24x, about +24k gas per tx). The trade-off is slower, more complex signing that relies on floating-point arithmetic.
 3. **Avoiding the public key in every tx cuts bytes by 35–59%.** ECDSA gets the key for free through `ecrecover`; PQ schemes cannot recover it. A key registry or smart-account design (store the key once, send only the signature) cuts ML-DSA-44 from 3,732 to 2,420 bytes per tx.
-4. **The threat estimate keeps falling.** For RSA-2048, published estimates dropped from about 10⁹ physical qubits (2012) to 20M (2019) to under 1M (2025). For secp256k1, a 2026 estimate puts it at about 20,000 trapped-ion qubits over about 26 days. Today's devices have on the order of 100–1,000 qubits with relevant error rates.
+4. **The threat estimate keeps falling.** For RSA-2048, published estimates dropped from about 10⁹ physical qubits (2012) to 20M (2019) to under 1M (2025). For secp256k1, two 2026 estimates put it at under 500,000 superconducting qubits running about 18–23 minutes per key (Babbush et al.), or about 19,400 trapped-ion qubits running about 26 days (Häner et al.). Today's devices have on the order of 100–1,000 qubits with relevant error rates.
 5. **Exposure on EVM chains is wide.** Any EOA that has sent at least one transaction has its public key recoverable from the signature on-chain. A future attacker would not need the address-hash preimage for those accounts.
 
 ![Authorization bytes per tx](results/tx_auth_bytes.png)
 
 ![Qubit estimates](results/qubit_estimates.png)
 
-*The second chart mixes different hardware assumptions: surface-code superconducting for RSA, trapped-ion for secp256k1. Read it as a trend, not as a like-for-like comparison.*
+*The second chart mixes different hardware assumptions (superconducting surface-code vs. trapped-ion) and different speeds (minutes vs. weeks). Read it as a trend, not as a like-for-like comparison.*
 
 ---
 
 ## Part 1: Shor's algorithm (toy scale)
 
-`src/shor_demo.py` builds the order-finding circuit: Hadamards on a counting register, controlled modular multiplications $U^{2^k}|y\rangle = |a^{2^k} y \bmod N\rangle$, and an inverse QFT. Continued fractions then turn the measured phase into the period $r$, and $\gcd(a^{r/2} \pm 1, N)$ gives the factors.
+`src/shor_demo.py` implements the standard order-finding construction (Shor 1994; Nielsen & Chuang, ch. 5). The code is original, but the algorithm is textbook. It applies Hadamards to a counting register, then controlled modular multiplications $U^{2^k}|y\rangle = |a^{2^k} y \bmod N\rangle$, and an inverse QFT. Continued fractions then turn the measured phase into the period $r$, and $\gcd(a^{r/2} \pm 1, N)$ gives the factors.
 
 | N | a | Qubits | True period | Factors found | P(useful result per shot) | Transpiled depth |
 |---|---|---:|---:|---|---:|---:|
@@ -60,11 +60,11 @@ Going from N = 15 to N = 21 multiplies circuit depth by about 20x, even with ora
 |---|---|---:|---:|---:|
 | 2017 | Roetteler, Naehrig, Svore, Lauter | ≤ 2,330 | ≤ 1.29 × 10¹¹ (formula upper bound) | n/a |
 | 2023 | Litinski | n/a | 5 × 10⁷ | n/a |
-| 2026 | arXiv:2603.28846 | 1,200 (or 1,450) | 9 × 10⁷ (or 7 × 10⁷) | n/a |
+| 2026 | Babbush et al. (Google Quantum AI et al.), secp256k1 | 1,200 (or 1,450) | 9 × 10⁷ (or 7 × 10⁷) | < 500,000 superconducting (~18–23 min/key) |
 | 2026 | Luo et al. | 1,333 | n/a | n/a |
-| 2026 | Häner et al. (secp256k1, trapped-ion) | n/a | ~4 × 10⁷ | ~20,000 (~26 days) |
+| 2026 | Häner et al. (IonQ), secp256k1 | ~1,450 | 4 × 10⁷ | 19,397 trapped-ion (~25.7 days) |
 
-The 2017 row is computed by `src/resource_estimates.py` from the paper's bounds at n = 256: $9n + 2\lceil\log_2 n\rceil + 10$ qubits and $448 n^3 \log_2 n + 4090 n^3$ Toffoli gates.
+Physical-qubit figures assume each paper's own hardware model and are not directly comparable. The 2017 row is computed by `src/resource_estimates.py` from the paper's bounds at n = 256: $9n + 2\lceil\log_2 n\rceil + 10$ qubits and $448 n^3 \log_2 n + 4090 n^3$ Toffoli gates.
 
 ## Part 3: Assumptions behind the gas numbers
 
@@ -99,9 +99,10 @@ Outputs go to `results/` (JSON, CSV, PNG). Timings will differ by machine; byte 
 - M. Roetteler, M. Naehrig, K. Svore, K. Lauter, *Quantum resource estimates for computing elliptic curve discrete logarithms*, ASIACRYPT 2017. arXiv:1706.06752
 - D. Litinski, *How to compute a 256-bit elliptic curve private key with only 50 million Toffoli gates*, arXiv:2306.08585 (2023)
 - C. Gidney, *How to factor 2048 bit RSA integers with less than a million noisy qubits*, arXiv:2505.15917 (2025), and the Google Security Blog post *Tracking the Cost of Quantum Factoring* (May 2025)
-- *Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations*, arXiv:2603.28846 (2026)
+- R. Babbush, A. Zalcman, C. Gidney, M. Broughton, T. Khattar, H. Neven, T. Bergamaschi, J. Drake, D. Boneh, *Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations*, arXiv:2603.28846 (2026)
 - H. Luo et al., *Space-Efficient Quantum Algorithm for Elliptic Curve Discrete Logarithms with Resource Estimation*, arXiv:2604.02311 (2026)
-- T. Häner et al., *Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits*, IACR ePrint 2026/1916
+- T. Häner, F. Tripier, J. Young, M. Naehrig et al. (IonQ), *Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits*, IACR ePrint 2026/1916
+- P. Shor, *Algorithms for quantum computation: discrete logarithms and factoring*, FOCS 1994; M. Nielsen & I. Chuang, *Quantum Computation and Quantum Information*, ch. 5
 - NIST FIPS 204 (ML-DSA); Falcon (NIST PQC selection, FN-DSA)
 - EIP-2028, EIP-7623: calldata gas pricing
 - Open Quantum Safe, liboqs / liboqs-python
